@@ -244,7 +244,41 @@ function vLibrary(){
   <button class="link" data-act="ie" data-c="${esc(c.id)}">+ Add item</button>`:''}</section>`}).join('')+
   `<form class="add" id="catForm"><input type="text" id="newCat" placeholder="New category, e.g. Skiing" autocomplete="off"><button class="btn" type="submit">Add</button></form>
   <div class="sec"><h2>Backup</h2></div><p class="note">Your lists are saved only on this phone. Save a backup now and then (a file, or pasted into a note) in case the app’s data is ever cleared.</p>
-  <div class="chips"><button class="btn alt" data-act="download">Download backup</button><button class="btn alt" data-act="backup">Copy backup</button><button class="btn alt" data-act="restore">Restore</button></div>`;
+  <div class="chips"><button class="btn alt" data-act="download">Download backup</button><button class="btn alt" data-act="backup">Copy backup</button><button class="btn alt" data-act="restore">Restore</button></div>
+  <div class="sec"><h2>GitHub backup</h2></div>${ghBlock()}`;
+}
+
+/* ---- GitHub backup (private repo, token stays on this phone) ---- */
+const GHK='packing-gh';
+let GH={};try{GH=JSON.parse(localStorage.getItem(GHK)||'{}')}catch{}
+const keepGH=()=>{try{localStorage.setItem(GHK,JSON.stringify(GH))}catch{}};
+const ghOn=()=>GH.owner&&GH.repo&&GH.token;
+const snapshotText=()=>JSON.stringify({categories:S.cats,trips:S.trips},null,1);
+function hash(s){let x=0;for(let i=0;i<s.length;i++)x=(x*31+s.charCodeAt(i))|0;return x}
+const b64=s=>btoa(unescape(encodeURIComponent(s))),unb64=s=>decodeURIComponent(escape(atob(s.replace(/\s/g,''))));
+async function gh(method,body){
+  const r=await fetch(`https://api.github.com/repos/${encodeURIComponent(GH.owner)}/${encodeURIComponent(GH.repo)}/contents/backup.json`+(method==='GET'?'?t='+Date.now():''),{method,headers:{Authorization:'Bearer '+GH.token,Accept:'application/vnd.github+json'},body:body&&JSON.stringify(body)});
+  if(method==='GET'&&r.status===404)return null;
+  if(!r.ok)throw new Error(r.status);
+  return r.json();
+}
+let ghBusy=false;
+async function ghBackup(manual){
+  if(!ghOn()||ghBusy)return;ghBusy=true;
+  const text=snapshotText(),hs=hash(text);
+  try{
+    if(!manual&&hs===GH.hash){ghBusy=false;return}
+    const cur=await gh('GET');
+    await gh('PUT',{message:'Backup '+new Date().toLocaleString('en-GB'),content:b64(text),sha:cur?.sha});
+    GH.last=Date.now();GH.hash=hs;GH.err='';keepGH();if(manual)toast('Backed up to GitHub');
+  }catch(e){GH.err=String(e.message);keepGH();if(manual)toast(e.message==='401'||e.message==='403'?'GitHub said no. Check your token.':'Couldn’t back up. Are you online?')}
+  ghBusy=false;if(S.view==='library')render();
+}
+function ghBlock(){
+  if(!ghOn())return `<p class="note">Save a copy of your lists to a private GitHub repo automatically, once a day when something has changed.</p><button class="btn alt" data-act="ghSet">Set up GitHub backup</button>`;
+  const when=GH.last?new Date(GH.last).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'never';
+  return `<p class="note">Backing up to ${esc(GH.owner)}/${esc(GH.repo)} · last backup: ${esc(when)}${GH.err?` · <strong style="color:var(--red)">last try failed (${esc(GH.err)})</strong>`:''}</p>
+  <div class="chips"><button class="btn alt" data-act="ghNow">Back up now</button><button class="btn alt" data-act="ghPull">Restore from GitHub</button><button class="btn alt" data-act="ghSet">Settings</button></div>`;
 }
 
 function render(){
@@ -301,6 +335,15 @@ function renderSheet(){
   }else if(s.type==='delTrip'){
     h=`<h2>Delete ${esc(t?.name)}?</h2><p class="note">This can’t be undone. Your library isn’t affected.</p>
     <div class="acts"><button class="btn danger" data-act="delTripYes">Delete trip</button><button class="link" data-act="close">Cancel</button></div>`;
+  }else if(s.type==='ghSet'){
+    h=`<h2>GitHub backup</h2><p class="note">Use a <strong>private</strong> repo, and a fine-grained token that can only read and write that repo’s contents. The token is kept on this phone only.</p>
+    <label for="gh-owner">GitHub username</label><input type="text" id="gh-owner" value="${esc(GH.owner||'megandove36')}" autocomplete="off" autocapitalize="none">
+    <label for="gh-repo">Private repo name</label><input type="text" id="gh-repo" value="${esc(GH.repo||'packing-backups')}" autocomplete="off" autocapitalize="none">
+    <label for="gh-token">Access token</label><input type="password" id="gh-token" placeholder="${GH.token?'Saved. Leave blank to keep it':'github_pat_…'}" autocomplete="off">
+    <div class="acts"><button class="btn" data-act="ghSave">Save and back up now</button>${GH.token?`<button class="btn danger" data-act="ghOff">Turn off GitHub backup</button>`:''}<button class="link" data-act="close">Cancel</button></div>`;
+  }else if(s.type==='ghPull'){
+    h=`<h2>Restore from GitHub?</h2><p class="note">Lists and trips in your GitHub backup will replace the matching ones on this phone.</p>
+    <div class="acts"><button class="btn" data-act="ghPullYes">Restore</button><button class="link" data-act="close">Cancel</button></div>`;
   }else if(s.type==='restore'){
     h=`<h2>Restore from backup</h2><p class="note">Choose a backup file, or paste backup text. Lists and trips in it replace the matching ones here.</p>
     <label for="rs-file">Backup file</label><input type="file" id="rs-file" accept=".json,application/json,text/plain">
@@ -354,6 +397,16 @@ const A={
   newEss:()=>{S.cats.essentials={name:'Essentials',order:0,items:[]};saveCat('essentials');render()},
   backup:async()=>{try{await navigator.clipboard.writeText(JSON.stringify({categories:S.cats,trips:S.trips}));toast('Backup copied. Paste it into a note to keep it.')}catch{toast('Couldn’t copy. Try Download backup instead.')}},
   restore:()=>openSheet({type:'restore'}),
+  ghSet:()=>openSheet({type:'ghSet'}),
+  ghSave:()=>{const o=$('#gh-owner').value.trim(),r=$('#gh-repo').value.trim(),t=$('#gh-token').value.trim();
+    if(!o||!r||!(t||GH.token)){toast('Fill in all three.');return}
+    GH={...GH,owner:o,repo:r,token:t||GH.token,hash:null,err:''};keepGH();close();ghBackup(true)},
+  ghOff:()=>{GH={};keepGH();close();toast('GitHub backup turned off')},
+  ghNow:()=>ghBackup(true),
+  ghPull:()=>openSheet({type:'ghPull'}),
+  ghPullYes:async()=>{close();try{const f=await gh('GET');if(!f){toast('No backup found in that repo yet.');return}
+    const d=JSON.parse(unb64(f.content));for(const[id,c]of Object.entries(d.categories||{}))S.cats[id]=c;for(const[id,t]of Object.entries(d.trips||{}))S.trips[id]=t;
+    persistNow();render();toast('Restored from GitHub')}catch(e){toast('Couldn’t restore ('+e.message+').')}},
   download:()=>{const b=new Blob([JSON.stringify({categories:S.cats,trips:S.trips},null,1)],{type:'application/json'}),a=document.createElement('a');
     a.href=URL.createObjectURL(b);a.download='packing-backup-'+new Date().toLocaleDateString('en-CA')+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)},
   rsGo:()=>{let d;try{d=JSON.parse($('#rs-text').value)}catch{toast('That doesn’t look like a backup.');return}
@@ -385,6 +438,8 @@ function start(){
   try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d){S.cats=d.categories||{};S.trips=d.trips||{}}}catch{}
   S.status='ready';render();
   try{navigator.storage?.persist?.()}catch{}
+  const daily=()=>{if(ghOn()&&(!GH.last||Date.now()-GH.last>864e5))ghBackup(false)};
+  setTimeout(daily,3000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)daily()});
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 start();
