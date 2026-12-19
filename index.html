@@ -313,7 +313,7 @@ function renderSheet(){
     const inLib=i.src&&S.cats[i.cat]?.items?.some(x=>x.id===i.src);
     h=`<h2>${esc(i.name)}</h2><p class="note">${esc(catName(i.cat))}${i.perDay?' · '+esc(rule(i)):''}</p>
     <div class="step"><strong>How many</strong><div class="ctl"><button data-act="iq" data-d="-1" aria-label="Fewer">−</button><b>${i.q}</b><button data-act="iq" data-d="1" aria-label="More">+</button></div></div>
-    <div class="acts"><button class="btn alt" data-act="rm">Remove from this trip</button>
+    <div class="acts">${inLib?`<button class="btn alt" data-act="editLib">Edit in library (name, category, type…)</button>`:''}<button class="btn alt" data-act="rm">Remove from this trip</button>
     ${inLib?`<button class="btn danger" data-act="rmLib">Remove from this trip and from ${esc(catName(i.cat))}</button>`:''}
     <button class="btn" data-act="close">Done</button></div>`;
   }else if(s.type==='save'){
@@ -334,6 +334,7 @@ function renderSheet(){
     const it=s.it;
     h=`<h2>${s.isNew?'Add item':'Edit item'}</h2><p class="note">${esc(catName(s.c))}</p>
     <label for="ie-name">Name</label><input type="text" id="ie-name" value="${esc(it.name)}" autocomplete="off">
+    <label for="ie-cat">Category</label><select id="ie-cat">${cats().map(c=>`<option value="${esc(c.id)}"${c.id===s.c?' selected':''}>${esc(c.name)}</option>`).join('')}</select>
     <label for="ie-type">Type</label><select id="ie-type">${S.types.map(ty=>`<option value="${esc(ty.id)}"${(it.type||'other')===ty.id?' selected':''}>${esc(ty.name)}</option>`).join('')}</select>
     <label for="ie-rule">Quantity</label><select id="ie-rule"><option value="fixed"${!it.perDay&&!it.manual?' selected':''}>Fixed amount</option><option value="per"${it.perDay?' selected':''}>Per day of the trip</option><option value="manual"${it.manual?' selected':''}>Ask me each trip</option></select>
     <div id="ie-per"${it.perDay?'':' hidden'}><label for="ie-pd">How many per day</label><input type="number" id="ie-pd" min="1" inputmode="numeric" value="${it.perDay||1}"><label for="ie-sp">Spare</label><input type="number" id="ie-sp" min="0" inputmode="numeric" value="${it.spare||0}"></div>
@@ -384,6 +385,7 @@ const A={
   tn:e=>{const t=S.trips[S.tripId];t.nights=Math.max(1,Math.min(60,t.nights+ +e.dataset.d));const days=t.nights+1;t.items.forEach(i=>{if(i.perDay)i.q=i.perDay*days+(i.spare||0)});saveTrip(S.tripId);render()},
   im:e=>openSheet({type:'im',id:e.dataset.id}),
   iq:e=>{const t=S.trips[S.tripId],i=t.items.find(x=>x.id===S.sheet.id);i.q=Math.max(1,i.q+ +e.dataset.d);saveTrip(S.tripId);render()},
+  editLib:()=>{const i=S.trips[S.tripId].items.find(x=>x.id===S.sheet.id),it=libItem(i);if(it)openSheet({type:'ie',c:i.cat,isNew:false,it:copy(it)})},
   rm:()=>{const t=S.trips[S.tripId];t.items=t.items.filter(x=>x.id!==S.sheet.id);saveTrip(S.tripId);close()},
   rmLib:()=>{const t=S.trips[S.tripId],i=t.items.find(x=>x.id===S.sheet.id),c=S.cats[i.cat];c.items=c.items.filter(x=>x.id!==i.src);saveCat(i.cat);t.items=t.items.filter(x=>x.id!==i.id);saveTrip(S.tripId);toast(`Removed from ${c.name} too`);close()},
   pickType:e=>{S.sheet.ty=e.dataset.t;renderSheet()},
@@ -405,7 +407,12 @@ const A={
     if(r==='per'){it.perDay=Math.max(1,+$('#ie-pd').value||1);it.spare=Math.max(0,+$('#ie-sp').value||0)}
     else if(r==='manual')it.manual=true;else{const q=+$('#ie-q').value||1;if(q>1)it.qty=q}
     const tag=$('#ie-tag').value;if(tag)it.tag=tag;
-    const c=S.cats[s.c],ix=c.items.findIndex(x=>x.id===it.id);if(ix<0)c.items.push(it);else c.items[ix]=it;saveCat(s.c);close()},
+    const to=$('#ie-cat').value,c=S.cats[s.c];
+    if(to!==s.c&&S.cats[to]){c.items=c.items.filter(x=>x.id!==it.id);S.cats[to].items.push(it);saveCat(to);
+      for(const t of Object.values(S.trips))for(const i of t.items)if(i.src===it.id&&i.cat===s.c&&(to==='essentials'||t.cats.includes(to)))i.cat=to;
+      toast(`Moved to ${S.cats[to].name}`)}
+    else{const ix=c.items.findIndex(x=>x.id===it.id);if(ix<0)c.items.push(it);else c.items[ix]=it}
+    saveCat(s.c);close()},
   ieDel:()=>{const s=S.sheet,c=S.cats[s.c];c.items=c.items.filter(x=>x.id!==s.it.id);saveCat(s.c);close()},
   cm:e=>openSheet({type:'cm',c:e.dataset.c}),
   cmSave:()=>{const n=$('#cm-name').value.trim();if(n){S.cats[S.sheet.c].name=n;saveCat(S.sheet.c)}close()},
