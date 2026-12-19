@@ -313,7 +313,7 @@ function renderSheet(){
     const inLib=i.src&&S.cats[i.cat]?.items?.some(x=>x.id===i.src);
     h=`<h2>${esc(i.name)}</h2><p class="note">${esc(catName(i.cat))}${i.perDay?' · '+esc(rule(i)):''}</p>
     <div class="step"><strong>How many</strong><div class="ctl"><button data-act="iq" data-d="-1" aria-label="Fewer">−</button><b>${i.q}</b><button data-act="iq" data-d="1" aria-label="More">+</button></div></div>
-    <div class="acts">${inLib?`<button class="btn alt" data-act="editLib">Edit in library (name, category, type…)</button>`:''}<button class="btn alt" data-act="rm">Remove from this trip</button>
+    <div class="acts">${inLib?`<button class="btn alt" data-act="editLib">Edit in library (name, category, type…)</button>`:''}${i.tag!=='todo'?`<button class="btn alt" data-act="wearItem">${i.tag==='wear'?'Pack it instead (this trip)':'Wear on travel day (this trip)'}</button>`:''}<button class="btn alt" data-act="rm">Remove from this trip</button>
     ${inLib?`<button class="btn danger" data-act="rmLib">Remove from this trip and from ${esc(catName(i.cat))}</button>`:''}
     <button class="btn" data-act="close">Done</button></div>`;
   }else if(s.type==='save'){
@@ -321,6 +321,7 @@ function renderSheet(){
     h=`<h2>Add “${esc(s.name)}”</h2><label>What type is it?</label>
     <div class="chips">${S.types.map(ty=>`<button class="chip" data-act="pickType" data-t="${esc(ty.id)}" aria-pressed="${s.ty===ty.id}">${esc(ty.name)}</button>`).join('')}<button class="chip" data-act="newTypeAsk">+ New type</button></div>
     ${s.askNew?`<div class="add"><input type="text" id="nt-name" placeholder="New type name" autocomplete="off"><button class="btn" data-act="newTypeSave">Add</button></div>`:''}
+    <label>Packing or wearing?</label><div class="chips"><button class="chip" data-act="wearT" aria-pressed="${!s.wear}">Pack it</button><button class="chip" data-act="wearT" aria-pressed="${!!s.wear}">Wear on travel day</button></div>
     <p class="note" style="margin-top:16px">Save it to your library so it’s on future trips too?</p>
     <div class="acts"><button class="btn alt" data-act="saveTo" data-c="_extra">Just this trip</button>
     ${opts.map(c=>`<button class="btn alt" data-act="saveTo" data-c="${esc(c)}">This trip + ${esc(catName(c))}</button>`).join('')}
@@ -388,13 +389,15 @@ const A={
   editLib:()=>{const i=S.trips[S.tripId].items.find(x=>x.id===S.sheet.id),it=libItem(i);if(it)openSheet({type:'ie',c:i.cat,isNew:false,it:copy(it)})},
   rm:()=>{const t=S.trips[S.tripId];t.items=t.items.filter(x=>x.id!==S.sheet.id);saveTrip(S.tripId);close()},
   rmLib:()=>{const t=S.trips[S.tripId],i=t.items.find(x=>x.id===S.sheet.id),c=S.cats[i.cat];c.items=c.items.filter(x=>x.id!==i.src);saveCat(i.cat);t.items=t.items.filter(x=>x.id!==i.id);saveTrip(S.tripId);toast(`Removed from ${c.name} too`);close()},
+  wearT:()=>{S.sheet.wear=!S.sheet.wear;renderSheet()},
+  wearItem:()=>{const t=S.trips[S.tripId],i=t.items.find(x=>x.id===S.sheet.id);i.tag=i.tag==='wear'?'':'wear';saveTrip(S.tripId);toast(i.tag?'Moved to Wear on travel day':'Moved back to packing');close()},
   pickType:e=>{S.sheet.ty=e.dataset.t;renderSheet()},
   newTypeAsk:()=>{S.sheet.askNew=true;renderSheet();$('#nt-name')?.focus()},
   newTypeSave:()=>{const n=$('#nt-name').value.trim();if(!n)return;const id='ty'+uid();S.types.push({id,name:n});persistNow();Object.assign(S.sheet,{ty:id,askNew:false});renderSheet()},
   mode:e=>{S.mode=e.dataset.m;try{localStorage.setItem('pk-mode',S.mode)}catch{}render()},
-  saveTo:e=>{const t=S.trips[S.tripId],c=e.dataset.c,name=S.sheet.name,type=S.sheet.ty||'other',it={id:uid(),name,type};
+  saveTo:e=>{const t=S.trips[S.tripId],c=e.dataset.c,name=S.sheet.name,type=S.sheet.ty||'other',tag=S.sheet.wear?'wear':'',it={id:uid(),name,type};if(tag)it.tag=tag;
     if(c!=='_extra'){S.cats[c].items.push(it);saveCat(c);toast(`Saved to ${S.cats[c].name}`)}
-    t.items.push({id:uid(),src:c==='_extra'?null:it.id,cat:c,type,name,q:1,tag:'',perDay:0,spare:0,manual:false,done:false});saveTrip(S.tripId);close()},
+    t.items.push({id:uid(),src:c==='_extra'?null:it.id,cat:c,type,name,q:1,tag,perDay:0,spare:0,manual:false,done:false});saveTrip(S.tripId);close()},
   tripCats:()=>openSheet({type:'tc',sel:[...S.trips[S.tripId].cats]}),
   tcT:e=>{const s=S.sheet,id=e.dataset.id;s.sel=s.sel.includes(id)?s.sel.filter(x=>x!==id):[...s.sel,id];renderSheet()},
   tcSave:()=>{const t=S.trips[S.tripId],sel=S.sheet.sel,removed=t.cats.filter(c=>!sel.includes(c)),added=sel.filter(c=>!t.cats.includes(c));
