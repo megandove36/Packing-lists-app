@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Packing lists</title>
+<meta name="theme-color" content="#d33a25">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141110);--ink:light-dark(#1d1714,#f3ece8);--mut:light-dark(#6d625c,#a89c95);--line:light-dark(#ecdfd8,#2f2824);--card:light-dark(#fbf4f1,#1f1a17);--red:light-dark(#d33a25,#c8402c);--tag:#f2b632;--ok:light-dark(#2d7a4b,#6cc48f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:Sora,system-ui,sans-serif;line-height:1.08;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:3px solid var(--tag);outline-offset:2px}
+.wrap{max-width:680px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.band{background:var(--red);color:#fff;padding:22px 0 26px}
+.band h1{font-size:clamp(32px,8vw,46px);font-weight:800;letter-spacing:-.02em}
+.band p{margin:6px 0 0;opacity:.9}
+.band .top{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.back{color:#fff;font-weight:600;min-height:44px;display:inline-flex;align-items:center;gap:6px;margin:-8px 0 4px}
+.prog{height:10px;border-radius:6px;background:rgba(255,255,255,.28);margin-top:14px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--tag);border-radius:6px;transition:width .3s}
+.nights{display:inline-flex;align-items:center;gap:4px;background:rgba(255,255,255,.16);border-radius:999px;padding:2px}
+.nights button{width:40px;height:40px;border-radius:50%;color:#fff;font-size:22px;font-weight:700}
+.nights span{font-weight:700;padding:0 4px}
+.chipsrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.pill{background:rgba(255,255,255,.18);color:#fff;border-radius:999px;padding:8px 14px;font-weight:600;font-size:14px;min-height:40px}
+</style>
+<header class="band" id="band"><div class="wrap"><h1>Packing</h1><p>Loading your lists…</p></div></header>
+
+<style>
+main{padding:18px 0 8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:14px;background:var(--red);color:#fff;font-weight:700}
+.btn.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn.wide{width:100%}
+.btn.danger{background:none;color:var(--red);border:1px solid var(--line)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:0 0 14px}
+.trip{display:block;width:100%;text-align:left}
+.trip h3{font-size:20px}
+.meta{color:var(--mut);font-size:14px;margin-top:4px}
+.bar{height:8px;border-radius:5px;background:var(--line);margin-top:12px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--red)}
+.sec{margin:22px 0 6px;display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.sec h2{font-size:18px}
+.sec small{color:var(--mut)}
+.sec.special h2{display:inline-flex;align-items:center;gap:8px}
+.sec.special h2::before{content:"";width:12px;height:12px;border-radius:3px;background:var(--tag)}
+.row{display:flex;align-items:center;border-bottom:1px solid var(--line)}
+.tick{flex:1;display:flex;align-items:center;gap:14px;min-height:52px;text-align:left;padding:6px 0}
+.box{flex:none;width:26px;height:26px;border-radius:8px;border:2px solid var(--mut);display:grid;place-items:center}
+.done .box{background:var(--red);border-color:var(--red)}
+.done .box::after{content:"";width:7px;height:13px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.done .nm{color:var(--mut);text-decoration:line-through}
+.q{flex:none;font-weight:700;background:var(--tag);color:#2a1d00;border-radius:999px;padding:1px 10px;font-size:14px}
+.more{flex:none;width:44px;height:44px;border-radius:12px;color:var(--mut);font-size:22px;letter-spacing:1px}
+.add{display:flex;gap:8px;margin-top:16px}
+input[type=text],input[type=number],select,textarea{width:100%;min-height:48px;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 14px;font-size:16px}
+textarea{min-height:110px}
+label{display:block;font-weight:600;margin:14px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);font-weight:600}
+.chip[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.step{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.step .ctl{display:flex;align-items:center;gap:6px}
+.step .ctl button{width:44px;height:44px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:22px;font-weight:700}
+.step .ctl b{min-width:2.2em;text-align:center;font-size:18px}
+.lib li{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.lib ul{list-style:none;margin:8px 0 0;padding:0}
+.lib li button{flex:1;text-align:left;min-height:46px;display:flex;flex-direction:column;justify-content:center;border-bottom:1px solid var(--line);padding:4px 0}
+.lib .r{color:var(--mut);font-size:13px}
+.lib header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.lib h3{font-size:19px}
+.link{color:var(--red);font-weight:700;min-height:44px;padding:0 4px}
+.empty{color:var(--mut);text-align:center;padding:28px 8px}
+.note{color:var(--mut);font-size:14px}
+.stick{position:sticky;top:0;z-index:4;background:var(--bg);margin:-18px -16px 0;padding:8px 16px 12px;border-bottom:1px solid var(--line)}
+.stick .sl{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.stick .bar{margin-top:6px}
+.lib .hd{flex:1;display:flex;align-items:center;gap:10px;min-height:44px;text-align:left}
+.lib .hd small{color:var(--mut);font-weight:500}
+.lib .hd::after{content:"";margin-left:auto;width:9px;height:9px;border:solid var(--mut);border-width:0 2.5px 2.5px 0;transform:rotate(45deg);transition:transform .2s}
+.lib.open .hd::after{transform:rotate(-135deg)}
+</style>
+<main id="main" class="wrap"></main>
+
+<style>
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav .wrap{display:flex}
+nav button{flex:1;min-height:60px;font-weight:700;color:var(--mut);font-size:15px}
+nav button[aria-current=page]{color:var(--red);box-shadow:inset 0 3px 0 var(--red)}
+.scrim{position:fixed;inset:0;background:rgba(20,12,8,.5);z-index:10;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:100%;max-width:680px;border-radius:22px 22px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto}
+.sheet h2{font-size:22px;margin-bottom:6px}
+.sheet .acts{display:grid;gap:10px;margin-top:18px}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:20;font-weight:600;max-width:90vw}
+</style>
+<nav><div class="wrap"><button data-act="nav" data-v="trips" id="nav-trips">Trips</button><button data-act="nav" data-v="new" id="nav-new">New trip</button><button data-act="nav" data-v="library" id="nav-library">Library</button></div></nav>
+<div id="sheet"></div>
+<div id="toast"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,10);
+const copy=o=>JSON.parse(JSON.stringify(o));
+let openSaved=[];try{openSaved=JSON.parse(localStorage.getItem('pk-open')||'[]')}catch{}
+const S={open:new Set(openSaved),cats:{},trips:{},view:'trips',tripId:null,draft:null,sheet:null,status:'loading',hide:false,got:{c:0,t:0},cacheOnly:true};
+const TAGS={'':'None',wear:'Wear on travel day',airport:'Buy at airport (when flying)',todo:'To-do before leaving'};
+let db=null,pendingRender=false;
+
+const cats=()=>Object.entries(S.cats).map(([id,c])=>({id,...c})).sort((a,b)=>(a.order??99)-(b.order??99));
+const catName=id=>id==='_extra'?'Just this trip':(S.cats[id]?.name||'Other');
+const plural=(n,w)=>n+' '+w+(n===1?'':'s');
+function rule(it){
+  if(it.perDay) return `${it.perDay} per day`+(it.spare?` + ${it.spare} spare`:'');
+  if(it.manual) return 'You choose each trip';
+  return it.qty>1?`${it.qty}`:'';
+}
+function qtyFor(it,days,m){
+  if(it.perDay) return it.perDay*days+(it.spare||0);
+  if(it.manual) return m?.[it.id]??days-1;
+  return it.qty||1;
+}
+function buildItems(catIds,nights,manual,existing=[]){
+  const days=nights+1,out=[...existing],by={};
+  out.forEach(t=>by[t.name.trim().toLowerCase()]=t);
+  for(const cid of catIds){
+    for(const it of S.cats[cid]?.items||[]){
+      const k=it.name.trim().toLowerCase(),q=qtyFor(it,days,manual);
+      if(by[k]){if(!by[k].done&&!by[k].manual)by[k].q=Math.max(by[k].q,q);continue}
+      const t={id:uid(),src:it.id,cat:cid,name:it.name,q,tag:it.tag||'',perDay:it.perDay||0,spare:it.spare||0,manual:!!it.manual,done:false};
+      by[k]=t;out.push(t);
+    }
+  }
+  return out;
+}
+
+/* ---- saving: everything lives on this phone ---- */
+const KEY='packing-data-v1',DEL={};
+let saveT=null;
+function persistNow(){clearTimeout(saveT);saveT=null;try{localStorage.setItem(KEY,JSON.stringify({categories:S.cats,trips:S.trips}))}catch{toast('Couldn’t save. Your phone may be low on space.')}}
+function write(){clearTimeout(saveT);saveT=setTimeout(persistNow,150)}
+addEventListener('pagehide',()=>saveT&&persistNow());
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&saveT)persistNow()});
+const saveCat=id=>write('categories/'+id,S.cats[id]);
+const saveTrip=id=>write('trips/'+id,S.trips[id]);
+function keepOpen(){try{localStorage.setItem('pk-open',JSON.stringify([...S.open]))}catch{}}
+function toast(m){const t=$('#toast');t.innerHTML=`<div class="toast" role="status">${esc(m)}</div>`;clearTimeout(toast.t);toast.t=setTimeout(()=>t.innerHTML='',2600)}
+
+/* ---- rendering ---- */
+function band(){
+  const b=$('#band');
+  if(S.view==='trip'&&S.trips[S.tripId]){
+    const t=S.trips[S.tripId];
+    b.innerHTML=`<div class="wrap"><button class="back" data-act="nav" data-v="trips">‹ All trips</button>
+    <div class="top"><h1>${esc(t.name)}</h1></div>
+    <div class="chipsrow"><span class="nights" aria-label="Nights away"><button data-act="tn" data-d="-1" aria-label="One night fewer">−</button><span>${plural(t.nights,'night')}</span><button data-act="tn" data-d="1" aria-label="One more night">+</button></span>
+    <button class="pill" data-act="tripCats">Categories</button></div>
+    </div>`;
+  }else if(S.view==='new'){
+    b.innerHTML=`<div class="wrap"><h1>New trip</h1><p>Pick the nights and categories. Essentials are always included.</p></div>`;
+  }else if(S.view==='library'){
+    b.innerHTML=`<div class="wrap"><h1>Library</h1><p>Your master lists. Every new trip is built from these.</p></div>`;
+  }else{
+    const n=Object.keys(S.trips).length;
+    b.innerHTML=`<div class="wrap"><h1>Packing</h1><p>${S.status==='ready'?(n?plural(n,'trip'):'No trips yet'):'Loading your lists…'}</p></div>`;
+  }
+  ['trips','new','library'].forEach(v=>$('#nav-'+v).toggleAttribute('aria-current',S.view===v||(v==='trips'&&S.view==='trip')));
+  document.querySelectorAll('nav button').forEach(x=>x.hasAttribute('aria-current')?x.setAttribute('aria-current','page'):0);
+}
+
+function vTrips(){
+  const list=Object.entries(S.trips).sort((a,b)=>(b[1].created||0)-(a[1].created||0));
+  if(!Object.keys(S.cats).length) return `<div class="empty"><p>Welcome! Bring your lists across from your old version: there, tap Library → Copy backup (or Download backup), then restore it here.</p><div class="chips" style="justify-content:center"><button class="btn" data-act="restore">Restore from backup</button><button class="btn alt" data-act="newEss">Start from scratch</button></div></div>`;
+  if(!list.length) return `<div class="empty"><p>No trips yet. Start one and your essentials will be added for you.</p><button class="btn" data-act="nav" data-v="new">Start a trip</button></div>`;
+  return `<button class="btn wide" data-act="nav" data-v="new" style="margin-bottom:16px">+ New trip</button>`+list.map(([id,t])=>{
+    const all=t.items.length,done=t.items.filter(i=>i.done).length;
+    return `<button class="card trip" data-act="open" data-id="${esc(id)}"><h3>${esc(t.name)}</h3>
+    <div class="meta">${plural(t.nights,'night')}${t.cats.length?' · '+t.cats.map(c=>esc(catName(c))).join(', '):''}</div>
+    <div class="meta">${done===all&&all?'All packed':`${done} of ${all} packed`}</div><div class="bar"><i style="width:${all?done/all*100:0}%"></i></div></button>`}).join('');
+}
+
+function manualItems(d){
+  const seen=new Set(),out=[];
+  for(const cid of ['essentials',...d.cats])for(const it of S.cats[cid]?.items||[])if(it.manual&&!seen.has(it.name.toLowerCase())){seen.add(it.name.toLowerCase());out.push(it)}
+  return out;
+}
+function vNew(){
+  const d=S.draft||(S.draft={name:'',nights:3,cats:[],manual:{}});
+  const opt=cats().filter(c=>c.id!=='essentials');
+  const days=d.nights+1;
+  const per=[];const seen=new Set();
+  for(const cid of ['essentials',...d.cats])for(const it of S.cats[cid]?.items||[])if(it.perDay&&!seen.has(it.name.toLowerCase())){seen.add(it.name.toLowerCase());per.push(`${esc(it.name)} ×${qtyFor(it,days)}`)}
+  return `<form id="newForm"><label for="tname">Where are you going?</label><input type="text" id="tname" placeholder="e.g. Lisbon, March" value="${esc(d.name)}" autocomplete="off">
+  <div class="step"><strong>Nights away</strong><div class="ctl"><button type="button" data-act="dn" data-d="-1" aria-label="One night fewer">−</button><b>${d.nights}</b><button type="button" data-act="dn" data-d="1" aria-label="One more night">+</button></div></div>
+  <label>Categories</label><div class="chips">${opt.map(c=>`<button type="button" class="chip" data-act="dc" data-id="${esc(c.id)}" aria-pressed="${d.cats.includes(c.id)}">${esc(c.name)}</button>`).join('')}</div>
+  ${manualItems(d).map(it=>{const v=d.manual[it.id]??d.nights;return `<div class="step"><strong>${esc(it.name)}</strong><div class="ctl"><button type="button" data-act="dm" data-id="${esc(it.id)}" data-d="-1" aria-label="Fewer">−</button><b>${v}</b><button type="button" data-act="dm" data-id="${esc(it.id)}" data-d="1" aria-label="More">+</button></div></div>`}).join('')}
+  ${per.length?`<p class="note">Worked out for ${plural(days,'day')}: ${per.join(', ')}</p>`:''}
+  <div style="margin-top:20px"><button class="btn wide" type="submit">Create packing list</button></div></form>`;
+}
+
+function section(title,items,special){
+  if(!items.length)return '';
+  const left=items.filter(i=>!i.done).length;
+  const shown=S.hide?items.filter(i=>!i.done):items;
+  return `<div class="sec${special?' special':''}"><h2>${esc(title)}</h2><small>${left?left+' left':'Done'}</small></div>`+shown.map(i=>`<div class="row${i.done?' done':''}"><button class="tick" data-act="tick" data-id="${esc(i.id)}" aria-pressed="${i.done}"><span class="box"></span><span class="nm">${esc(i.name)}</span>${i.q>1?`<span class="q">×${i.q}</span>`:''}</button><button class="more" data-act="im" data-id="${esc(i.id)}" aria-label="Options for ${esc(i.name)}">···</button></div>`).join('');
+}
+function vTrip(){
+  const t=S.trips[S.tripId];if(!t)return `<div class="empty">That trip has been deleted.</div>`;
+  const fly=t.cats.includes('flying'),used=new Set();
+  const take=f=>t.items.filter(i=>{if(used.has(i.id)||!f(i))return false;used.add(i.id);return true});
+  const todo=take(i=>i.tag==='todo'),air=take(i=>fly&&i.tag==='airport'),wear=take(i=>i.tag==='wear');
+  const order=['essentials',...t.cats.filter(c=>c!=='essentials')];
+  const all=t.items.length,done=t.items.filter(i=>i.done).length;
+  let h=`<div class="stick"><div class="sl"><strong>${done===all&&all?'All packed':`${done} of ${all} packed`}</strong><button class="link" data-act="hide">${S.hide?'Show packed':'Hide packed'}</button></div><div class="bar"><i style="width:${all?done/all*100:0}%"></i></div></div>`;
+  h+=section('Before you leave',todo,1);
+  for(const c of order)h+=section(catName(c),take(i=>i.cat===c));
+  h+=section('Just this trip',take(()=>true));
+  h+=section('Buy at the airport',air,1);
+  h+=section('Wear on travel day',wear,1);
+  h+=`<form class="add" id="addForm"><input type="text" id="addName" placeholder="Add an item" autocomplete="off"><button class="btn" type="submit">Add</button></form>
+  <div style="margin-top:28px"><button class="btn danger wide" data-act="delTrip">Delete this trip</button><p class="note" style="text-align:center">Only removes this trip. Your library stays.</p></div>`;
+  return h;
+}
+
+function vLibrary(){
+  if(!Object.keys(S.cats).length)return `<div class="empty"><p>Your library is empty.</p><div class="chips" style="justify-content:center"><button class="btn" data-act="restore">Restore from backup</button><button class="btn alt" data-act="newEss">Create Essentials</button></div></div>`;
+  const allOpen=cats().every(c=>S.open.has(c.id));
+  return `<div class="toggle" style="display:flex;justify-content:flex-end"><button class="link" data-act="libAll">${allOpen?'Collapse all':'Expand all'}</button></div>`+cats().map(c=>{const o=S.open.has(c.id);return `<section class="card lib${o?' open':''}"><header><button class="hd" data-act="lt" data-c="${esc(c.id)}" aria-expanded="${o}"><h3>${esc(c.name)}</h3><small>${(c.items||[]).length}</small></button>${o?`<button class="link" data-act="cm" data-c="${esc(c.id)}">Edit</button>`:''}</header>
+  ${o?`<ul>${(c.items||[]).map(it=>{const r=[rule(it),it.tag?TAGS[it.tag]:''].filter(Boolean).join(' · ');return `<li><button data-act="ie" data-c="${esc(c.id)}" data-id="${esc(it.id)}"><span>${esc(it.name)}</span>${r?`<span class="r">${esc(r)}</span>`:''}</button></li>`}).join('')}</ul>
+  <button class="link" data-act="ie" data-c="${esc(c.id)}">+ Add item</button>`:''}</section>`}).join('')+
+  `<form class="add" id="catForm"><input type="text" id="newCat" placeholder="New category, e.g. Skiing" autocomplete="off"><button class="btn" type="submit">Add</button></form>
+  <div class="sec"><h2>Backup</h2></div><p class="note">Your lists are saved only on this phone. Save a backup now and then (a file, or pasted into a note) in case the app’s data is ever cleared.</p>
+  <div class="chips"><button class="btn alt" data-act="download">Download backup</button><button class="btn alt" data-act="backup">Copy backup</button><button class="btn alt" data-act="restore">Restore</button></div>`;
+}
+
+function render(){
+  band();
+  const m=$('#main');
+  if(S.status==='nodb')m.innerHTML=`<div class="empty">This page couldn’t open its saved data. Make sure you’re signed in to Claude, then open it again.</div>`;
+  else if(S.status==='error')m.innerHTML=`<div class="empty">Couldn’t reach your saved lists. Check you’re online. They’ll appear here as soon as they load.</div>`;
+  else if(S.status==='loading')m.innerHTML=`<div class="empty">Loading your lists…</div>`;
+  else m.innerHTML=S.view==='new'?vNew():S.view==='library'?vLibrary():S.view==='trip'?vTrip():vTrips();
+  renderSheet();
+}
+
+/* ---- sheets ---- */
+function renderSheet(){
+  const s=S.sheet,el=$('#sheet');
+  if(!s){el.innerHTML='';return}
+  let h='';
+  const t=S.trips[S.tripId];
+  if(s.type==='im'){
+    const i=t?.items.find(x=>x.id===s.id);if(!i){S.sheet=null;el.innerHTML='';return}
+    const inLib=i.src&&S.cats[i.cat]?.items?.some(x=>x.id===i.src);
+    h=`<h2>${esc(i.name)}</h2><p class="note">${esc(catName(i.cat))}${i.perDay?' · '+esc(rule(i)):''}</p>
+    <div class="step"><strong>How many</strong><div class="ctl"><button data-act="iq" data-d="-1" aria-label="Fewer">−</button><b>${i.q}</b><button data-act="iq" data-d="1" aria-label="More">+</button></div></div>
+    <div class="acts"><button class="btn alt" data-act="rm">Remove from this trip</button>
+    ${inLib?`<button class="btn danger" data-act="rmLib">Remove from this trip and from ${esc(catName(i.cat))}</button>`:''}
+    <button class="btn" data-act="close">Done</button></div>`;
+  }else if(s.type==='save'){
+    const opts=['essentials',...t.cats.filter(c=>c!=='essentials')];
+    h=`<h2>Add “${esc(s.name)}”</h2><p class="note">Save it to your library so it’s on future trips too?</p>
+    <div class="acts"><button class="btn alt" data-act="saveTo" data-c="_extra">Just this trip</button>
+    ${opts.map(c=>`<button class="btn alt" data-act="saveTo" data-c="${esc(c)}">This trip + ${esc(catName(c))}</button>`).join('')}
+    <button class="link" data-act="close">Cancel</button></div>`;
+  }else if(s.type==='tc'){
+    const opt=cats().filter(c=>c.id!=='essentials');
+    h=`<h2>Trip categories</h2><p class="note">Adding one brings in its items. Removing one takes its items off this trip.</p>
+    <div class="chips">${opt.map(c=>`<button class="chip" data-act="tcT" data-id="${esc(c.id)}" aria-pressed="${s.sel.includes(c.id)}">${esc(c.name)}</button>`).join('')}</div>
+    <div class="acts"><button class="btn" data-act="tcSave">Update trip</button><button class="link" data-act="close">Cancel</button></div>`;
+  }else if(s.type==='ie'){
+    const it=s.it;
+    h=`<h2>${s.isNew?'Add item':'Edit item'}</h2><p class="note">${esc(catName(s.c))}</p>
+    <label for="ie-name">Name</label><input type="text" id="ie-name" value="${esc(it.name)}" autocomplete="off">
+    <label for="ie-rule">Quantity</label><select id="ie-rule"><option value="fixed"${!it.perDay&&!it.manual?' selected':''}>Fixed amount</option><option value="per"${it.perDay?' selected':''}>Per day of the trip</option><option value="manual"${it.manual?' selected':''}>Ask me each trip</option></select>
+    <div id="ie-per"${it.perDay?'':' hidden'}><label for="ie-pd">How many per day</label><input type="number" id="ie-pd" min="1" inputmode="numeric" value="${it.perDay||1}"><label for="ie-sp">Spare</label><input type="number" id="ie-sp" min="0" inputmode="numeric" value="${it.spare||0}"></div>
+    <div id="ie-fix"${!it.perDay&&!it.manual?'':' hidden'}><label for="ie-q">How many</label><input type="number" id="ie-q" min="1" inputmode="numeric" value="${it.qty||1}"></div>
+    <label for="ie-tag">Show it under</label><select id="ie-tag">${Object.entries(TAGS).map(([k,v])=>`<option value="${k}"${(it.tag||'')===k?' selected':''}>${k?esc(v):'Its category'}</option>`).join('')}</select>
+    <div class="acts"><button class="btn" data-act="ieSave">Save</button>${s.isNew?'':`<button class="btn danger" data-act="ieDel">Delete item</button>`}<button class="link" data-act="close">Cancel</button></div>`;
+  }else if(s.type==='cm'){
+    const c=S.cats[s.c];
+    h=`<h2>Edit category</h2><label for="cm-name">Name</label><input type="text" id="cm-name" value="${esc(c?.name)}" autocomplete="off">
+    <div class="acts"><button class="btn" data-act="cmSave">Save</button>
+    ${s.c==='essentials'?'':s.sure?`<button class="btn danger" data-act="cmDel">Yes, delete ${esc(c?.name)} and its ${(c?.items||[]).length} items</button>`:`<button class="btn danger" data-act="cmAsk">Delete category</button>`}
+    ${s.c!=='essentials'?`<div class="chips"><button class="btn alt" data-act="cmMove" data-d="-1">Move up</button><button class="btn alt" data-act="cmMove" data-d="1">Move down</button></div>`:''}
+    <button class="link" data-act="close">Cancel</button></div>`;
+  }else if(s.type==='delTrip'){
+    h=`<h2>Delete ${esc(t?.name)}?</h2><p class="note">This can’t be undone. Your library isn’t affected.</p>
+    <div class="acts"><button class="btn danger" data-act="delTripYes">Delete trip</button><button class="link" data-act="close">Cancel</button></div>`;
+  }else if(s.type==='restore'){
+    h=`<h2>Restore from backup</h2><p class="note">Choose a backup file, or paste backup text. Lists and trips in it replace the matching ones here.</p>
+    <label for="rs-file">Backup file</label><input type="file" id="rs-file" accept=".json,application/json,text/plain">
+    <label for="rs-text">Or paste backup text</label><textarea id="rs-text"></textarea>
+    <div class="acts"><button class="btn" data-act="rsGo">Restore</button><button class="link" data-act="close">Cancel</button></div>`;
+  }
+  el.innerHTML=`<div class="scrim" data-act="scrim"><div class="sheet" role="dialog" aria-modal="true">${h}</div></div>`;
+}
+const openSheet=s=>{S.sheet=s;renderSheet()};
+const close=()=>{S.sheet=null;render()};
+
+/* ---- actions ---- */
+const A={
+  nav:e=>{S.view=e.dataset.v;S.sheet=null;if(S.view==='new')S.draft=S.draft||null;render();scrollTo(0,0)},
+  open:e=>{S.tripId=e.dataset.id;S.view='trip';render();scrollTo(0,0)},
+  dn:e=>{const d=S.draft;d.nights=Math.max(1,Math.min(60,d.nights+ +e.dataset.d));render()},
+  dc:e=>{const d=S.draft,id=e.dataset.id;d.cats=d.cats.includes(id)?d.cats.filter(x=>x!==id):[...d.cats,id];render()},
+  dm:e=>{const d=S.draft,id=e.dataset.id;d.manual[id]=Math.max(0,(d.manual[id]??d.nights)+ +e.dataset.d);render()},
+  tick:e=>{const t=S.trips[S.tripId],i=t.items.find(x=>x.id===e.dataset.id);i.done=!i.done;saveTrip(S.tripId);render()},
+  lt:e=>{const id=e.dataset.c;S.open.has(id)?S.open.delete(id):S.open.add(id);keepOpen();render()},
+  libAll:()=>{const ids=cats().map(c=>c.id),all=ids.every(i=>S.open.has(i));S.open=new Set(all?[]:ids);keepOpen();render()},
+  hide:()=>{S.hide=!S.hide;render()},
+  tn:e=>{const t=S.trips[S.tripId];t.nights=Math.max(1,Math.min(60,t.nights+ +e.dataset.d));const days=t.nights+1;t.items.forEach(i=>{if(i.perDay)i.q=i.perDay*days+(i.spare||0)});saveTrip(S.tripId);render()},
+  im:e=>openSheet({type:'im',id:e.dataset.id}),
+  iq:e=>{const t=S.trips[S.tripId],i=t.items.find(x=>x.id===S.sheet.id);i.q=Math.max(1,i.q+ +e.dataset.d);saveTrip(S.tripId);render()},
+  rm:()=>{const t=S.trips[S.tripId];t.items=t.items.filter(x=>x.id!==S.sheet.id);saveTrip(S.tripId);close()},
+  rmLib:()=>{const t=S.trips[S.tripId],i=t.items.find(x=>x.id===S.sheet.id),c=S.cats[i.cat];c.items=c.items.filter(x=>x.id!==i.src);saveCat(i.cat);t.items=t.items.filter(x=>x.id!==i.id);saveTrip(S.tripId);toast(`Removed from ${c.name} too`);close()},
+  saveTo:e=>{const t=S.trips[S.tripId],c=e.dataset.c,name=S.sheet.name,it={id:uid(),name};
+    if(c!=='_extra'){S.cats[c].items.push(it);saveCat(c);toast(`Saved to ${S.cats[c].name}`)}
+    t.items.push({id:uid(),src:c==='_extra'?null:it.id,cat:c,name,q:1,tag:'',perDay:0,spare:0,manual:false,done:false});saveTrip(S.tripId);close()},
+  tripCats:()=>openSheet({type:'tc',sel:[...S.trips[S.tripId].cats]}),
+  tcT:e=>{const s=S.sheet,id=e.dataset.id;s.sel=s.sel.includes(id)?s.sel.filter(x=>x!==id):[...s.sel,id];renderSheet()},
+  tcSave:()=>{const t=S.trips[S.tripId],sel=S.sheet.sel,removed=t.cats.filter(c=>!sel.includes(c)),added=sel.filter(c=>!t.cats.includes(c));
+    t.items=t.items.filter(i=>!removed.includes(i.cat));t.cats=sel;t.items=buildItems(added,t.nights,{},t.items);saveTrip(S.tripId);close()},
+  delTrip:()=>openSheet({type:'delTrip'}),
+  delTripYes:()=>{const id=S.tripId;delete S.trips[id];write('trips/'+id,DEL);S.view='trips';close()},
+  ie:e=>{const c=e.dataset.c,id=e.dataset.id,it=id?S.cats[c].items.find(x=>x.id===id):{name:''};openSheet({type:'ie',c,isNew:!id,it:copy(it)})},
+  ieSave:()=>{const s=S.sheet,name=$('#ie-name').value.trim();if(!name){$('#ie-name').focus();return}
+    const r=$('#ie-rule').value,it={id:s.it.id||uid(),name};
+    if(r==='per'){it.perDay=Math.max(1,+$('#ie-pd').value||1);it.spare=Math.max(0,+$('#ie-sp').value||0)}
+    else if(r==='manual')it.manual=true;else{const q=+$('#ie-q').value||1;if(q>1)it.qty=q}
+    const tag=$('#ie-tag').value;if(tag)it.tag=tag;
+    const c=S.cats[s.c],ix=c.items.findIndex(x=>x.id===it.id);if(ix<0)c.items.push(it);else c.items[ix]=it;saveCat(s.c);close()},
+  ieDel:()=>{const s=S.sheet,c=S.cats[s.c];c.items=c.items.filter(x=>x.id!==s.it.id);saveCat(s.c);close()},
+  cm:e=>openSheet({type:'cm',c:e.dataset.c}),
+  cmSave:()=>{const n=$('#cm-name').value.trim();if(n){S.cats[S.sheet.c].name=n;saveCat(S.sheet.c)}close()},
+  cmAsk:()=>{S.sheet.sure=true;renderSheet()},
+  cmDel:()=>{const id=S.sheet.c;delete S.cats[id];write('categories/'+id,DEL);close()},
+  cmMove:e=>{const list=cats(),i=list.findIndex(c=>c.id===S.sheet.c),j=i+ +e.dataset.d;if(j<1||j>=list.length)return;
+    [list[i],list[j]]=[list[j],list[i]];list.forEach((c,k)=>{if(S.cats[c.id].order!==k){S.cats[c.id].order=k;saveCat(c.id)}});close()},
+  newEss:()=>{S.cats.essentials={name:'Essentials',order:0,items:[]};saveCat('essentials');render()},
+  backup:async()=>{try{await navigator.clipboard.writeText(JSON.stringify({categories:S.cats,trips:S.trips}));toast('Backup copied. Paste it into a note to keep it.')}catch{toast('Couldn’t copy. Try Download backup instead.')}},
+  restore:()=>openSheet({type:'restore'}),
+  download:()=>{const b=new Blob([JSON.stringify({categories:S.cats,trips:S.trips},null,1)],{type:'application/json'}),a=document.createElement('a');
+    a.href=URL.createObjectURL(b);a.download='packing-backup-'+new Date().toLocaleDateString('en-CA')+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)},
+  rsGo:()=>{let d;try{d=JSON.parse($('#rs-text').value)}catch{toast('That doesn’t look like a backup.');return}
+    if(!d||typeof d!=='object'||!d.categories){toast('That doesn’t look like a backup.');return}
+    for(const[id,c]of Object.entries(d.categories||{})){S.cats[id]=c;saveCat(id)}
+    for(const[id,t]of Object.entries(d.trips||{})){S.trips[id]=t;saveTrip(id)}
+    toast('Backup restored');close()},
+  close,
+  scrim:(e,ev)=>{if(ev.target===e)close()},
+};
+document.addEventListener('click',ev=>{const e=ev.target.closest('[data-act]');if(!e)return;const f=A[e.dataset.act];if(!f)return;if(e.dataset.act!=='scrim')ev.preventDefault();f(e,ev)});
+document.addEventListener('change',async ev=>{if(ev.target.id==='rs-file'&&ev.target.files[0]){$('#rs-text').value=await ev.target.files[0].text();return}if(ev.target.id==='ie-rule'){const v=ev.target.value;$('#ie-per').hidden=v!=='per';$('#ie-fix').hidden=v!=='fixed'}});
+document.addEventListener('input',ev=>{if(ev.target.id==='tname'&&S.draft)S.draft.name=ev.target.value});
+document.addEventListener('submit',ev=>{ev.preventDefault();const f=ev.target;
+  if(f.id==='newForm'){const d=S.draft;const name=d.name.trim()||'My trip';
+    if(!S.cats.essentials&&!d.cats.length){toast('Add some items to your library first.');return}
+    const id='t'+Date.now().toString(36);
+    S.trips[id]={name,nights:d.nights,cats:d.cats,created:Date.now(),items:buildItems(['essentials',...d.cats],d.nights,d.manual)};
+    saveTrip(id);S.draft=null;S.tripId=id;S.view='trip';render();scrollTo(0,0)}
+  else if(f.id==='addForm'){const n=$('#addName').value.trim();if(n)openSheet({type:'save',name:n})}
+  else if(f.id==='catForm'){const n=$('#newCat').value.trim();if(!n)return;const id='c'+uid();S.cats[id]={name:n,order:cats().length,items:[]};S.open.add(id);keepOpen();saveCat(id);render()}
+});
+document.addEventListener('focusout',()=>setTimeout(()=>{if(pendingRender&&!busyField()){pendingRender=false;render()}},50));
+const busyField=()=>S.sheet&&/^(ie|cm|restore)$/.test(S.sheet.type)||/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||'');
+function refresh(){if(busyField())pendingRender=true;else render()}
+
+/* ---- data ---- */
+function start(){
+  try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d){S.cats=d.categories||{};S.trips=d.trips||{}}}catch{}
+  S.status='ready';render();
+  try{navigator.storage?.persist?.()}catch{}
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+start();
+}
+</script>
+</body>
+</html>
