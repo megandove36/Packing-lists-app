@@ -200,7 +200,7 @@ function vTrips(){
     const all=t.items.length,done=t.items.filter(i=>i.done).length;
     return `<button class="card trip" data-act="open" data-id="${esc(id)}"><h3>${esc(t.name)}</h3>
     <div class="meta">${plural(t.nights,'night')}${t.cats.length?' · '+t.cats.map(c=>esc(catName(c))).join(', '):''}</div>
-    <div class="meta">${done===all&&all?'All packed':`${done} of ${all} packed`}</div><div class="bar"><i style="width:${all?done/all*100:0}%"></i></div></button>`}).join('');
+    <div class="meta">${done===all&&all?'All packed · 100%':`${done} of ${all} packed · ${all?Math.round(done/all*100):0}%`}</div><div class="bar"><i style="width:${all?done/all*100:0}%"></i></div></button>`}).join('');
 }
 
 function manualItems(d){
@@ -236,7 +236,7 @@ function vTrip(){
   const seg=`<div class="seg" role="group" aria-label="Group items"><button data-act="mode" data-m="cat" aria-pressed="${S.mode!=='type'}">By trip category</button><button data-act="mode" data-m="type" aria-pressed="${S.mode==='type'}">By type</button></div>`;
   const order=['essentials',...t.cats.filter(c=>c!=='essentials')];
   const all=t.items.length,done=t.items.filter(i=>i.done).length;
-  let h=`<div class="stick"><div class="sl"><strong>${done===all&&all?'All packed':`${done} of ${all} packed`}</strong><button class="link" data-act="hide">${S.hide?'Show packed':'Hide packed'}</button></div>${seg}<div class="bar"><i style="width:${all?done/all*100:0}%"></i></div></div>`;
+  let h=`<div class="stick"><div class="sl"><strong>${done===all&&all?'All packed · 100%':`${done} of ${all} packed · ${all?Math.round(done/all*100):0}%`}</strong><button class="link" data-act="hide">${S.hide?'Show packed':'Hide packed'}</button></div>${seg}<div class="bar"><i style="width:${all?done/all*100:0}%"></i></div></div>`;
   h+=section('Before you leave',todo,1);
   if(S.mode==='type'){for(const ty of S.types)h+=section(ty.name,take(i=>i.tag!=='wear'&&typeOf(i)===ty.id));h+=section('Other',take(i=>i.tag!=='wear'&&!S.types.some(x=>x.id===typeOf(i))))}
   else{for(const c of order)h+=section(catName(c),take(i=>i.tag!=='wear'&&i.cat===c));h+=section('Just this trip',take(i=>i.tag!=='wear'))}
@@ -401,7 +401,11 @@ const A={
   tripCats:()=>openSheet({type:'tc',sel:[...S.trips[S.tripId].cats]}),
   tcT:e=>{const s=S.sheet,id=e.dataset.id;s.sel=s.sel.includes(id)?s.sel.filter(x=>x!==id):[...s.sel,id];renderSheet()},
   tcSave:()=>{const t=S.trips[S.tripId],sel=S.sheet.sel,removed=t.cats.filter(c=>!sel.includes(c)),added=sel.filter(c=>!t.cats.includes(c));
-    t.items=t.items.filter(i=>!removed.includes(i.cat));t.cats=sel;t.items=buildItems(added,t.nights,{},t.items);saveTrip(S.tripId);close()},
+    const keep=['essentials',...sel];
+    t.items=t.items.filter(i=>{if(!removed.includes(i.cat))return true;
+      for(const c of keep){const li=S.cats[c]?.items?.find(x=>x.name.trim().toLowerCase()===i.name.trim().toLowerCase());if(li){i.cat=c;i.src=li.id;return true}}
+      return false});
+    t.cats=sel;t.items=buildItems(added,t.nights,{},t.items);saveTrip(S.tripId);close()},
   delTrip:()=>openSheet({type:'delTrip'}),
   delTripYes:()=>{const id=S.tripId;delete S.trips[id];write('trips/'+id,DEL);S.view='trips';close()},
   ie:e=>{const c=e.dataset.c,id=e.dataset.id,it=id?S.cats[c].items.find(x=>x.id===id):{name:''};openSheet({type:'ie',c,isNew:!id,it:copy(it)})},

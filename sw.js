@@ -1,5 +1,5 @@
 // Network first, so updates pushed to GitHub show up on the next open; cache as offline fallback.
-const CACHE = 'packing-v8';
+const CACHE = 'packing-v9';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)));
