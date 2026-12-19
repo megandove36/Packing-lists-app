@@ -87,7 +87,10 @@ label{display:block;font-weight:600;margin:14px 0 6px}
 .note{color:var(--mut);font-size:14px}
 .stick{position:sticky;top:0;z-index:4;background:var(--bg);margin:-18px -16px 0;padding:8px 16px 12px;border-bottom:1px solid var(--line)}
 .stick .sl{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.stick .bar{margin-top:6px}
+.stick .bar{margin-top:8px}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px;margin-top:6px}
+.seg button{flex:1;min-height:40px;border-radius:9px;font-weight:600;font-size:15px;color:var(--mut)}
+.seg button[aria-pressed=true]{background:var(--red);color:#fff}
 .lib .hd{flex:1;display:flex;align-items:center;gap:10px;min-height:44px;text-align:left}
 .lib .hd small{color:var(--mut);font-weight:500}
 .lib .hd::after{content:"";margin-left:auto;width:9px;height:9px;border:solid var(--mut);border-width:0 2.5px 2.5px 0;transform:rotate(45deg);transition:transform .2s}
@@ -116,14 +119,21 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,10);
 const copy=o=>JSON.parse(JSON.stringify(o));
+const DEF_TYPES=[{"id": "cap", "name": "Cap"}, {"id": "clothes", "name": "Clothes"}, {"id": "shoes", "name": "Shoes"}, {"id": "jewellery", "name": "Jewellery"}, {"id": "sport", "name": "Sports kit"}, {"id": "toiletries", "name": "Toiletries"}, {"id": "kitchen", "name": "Kitchen"}, {"id": "electronics", "name": "Electronics"}, {"id": "docs", "name": "Documents & money"}, {"id": "other", "name": "Other"}];
+const DEF_TYPE={"phone charger": "electronics", "earphones": "electronics", "watch": "electronics", "watch charger": "electronics", "plug adapter": "electronics", "work laptop": "electronics", "work laptop charger": "electronics", "toothbrush": "toiletries", "toothpaste": "toiletries", "hairbrush": "toiletries", "deodorant": "toiletries", "face wash": "toiletries", "moisturiser": "toiletries", "makeup": "toiletries", "razor": "toiletries", "heatless curlers": "toiletries", "curling brush": "toiletries", "imodium": "toiletries", "hair ties": "toiletries", "nail clippers": "toiletries", "plasters": "toiletries", "sun cream": "toiletries", "face spf": "toiletries", "back cream": "toiletries", "period cup": "toiletries", "tampons": "toiletries", "shampoo & conditioner": "toiletries", "vitamins": "kitchen", "water bottle": "kitchen", "creatine": "kitchen", "gels": "kitchen", "electrolytes": "kitchen", "pyjamas": "clothes", "cap (hat)": "clothes", "underwear": "clothes", "socks": "clothes", "day outfits": "clothes", "airport outfit": "clothes", "coat": "clothes", "thermals": "clothes", "jumper": "clothes", "fleece": "clothes", "hat / beanie": "clothes", "gloves": "clothes", "headband": "clothes", "comfy socks": "clothes", "christmas day outfit": "clothes", "christmas jumpers": "clothes", "walking socks": "clothes", "bum bag": "clothes", "leggings": "clothes", "sports bra": "clothes", "walking tops": "clothes", "sunglasses": "clothes", "bucket hats": "clothes", "dresses": "clothes", "sticky bra": "clothes", "bikini / swimming costume": "clothes", "necklace": "jewellery", "rings": "jewellery", "card & id": "docs", "keys": "docs", "passport": "docs", "local currency": "docs", "walking boots": "shoes", "running shoes": "shoes", "trail shoes": "shoes", "sandals": "shoes", "flip flops": "shoes", "running socks": "sport", "running vest": "sport", "shorts / leggings": "sport", "running belt": "sport", "running bottles": "sport", "safety pins": "sport", "body glide": "sport", "drawstring bag": "sport", "goggles": "sport", "wetsuit": "sport", "pull buoy": "sport", "paddles": "sport", "swim cap": "sport", "reusable cup": "sport", "dry robe": "sport", "whistle": "sport", "book": "other", "take the bins out": "other", "tidy room": "other", "uniqlo bag": "other", "presents": "other", "beach towel": "other", "beach bag": "other", "towel": "other", "extendable lead": "cap", "normal lead": "cap", "running lead": "cap", "harness & collar": "cap", "treats": "cap", "poo bags": "cap", "cap's mat": "cap", "cap's water bottle": "cap", "lickimat": "cap", "ball": "cap", "couple of toys": "cap", "bone / chew": "cap", "dog walking bag": "cap", "today's food": "cap", "cap's food": "cap", "take dog food out of the freezer": "cap", "fill cap's water bottle": "cap", "cap's antlers": "cap", "cap's christmas jumper": "cap", "advent calendar": "cap"};
 let openSaved=[];try{openSaved=JSON.parse(localStorage.getItem('pk-open')||'[]')}catch{}
-const S={open:new Set(openSaved),cats:{},trips:{},view:'trips',tripId:null,draft:null,sheet:null,status:'loading',hide:false,got:{c:0,t:0},cacheOnly:true};
+let modePref='cat';try{modePref=localStorage.getItem('pk-mode')||'cat'}catch{}
+const S={mode:modePref,types:copy(DEF_TYPES),open:new Set(openSaved),cats:{},trips:{},view:'trips',tripId:null,draft:null,sheet:null,status:'loading',hide:false,got:{c:0,t:0},cacheOnly:true};
 const TAGS={'':'None',wear:'Wear on travel day',airport:'Buy at airport (when flying)',todo:'To-do before leaving'};
 let db=null,pendingRender=false;
 
 const cats=()=>Object.entries(S.cats).map(([id,c])=>({id,...c})).sort((a,b)=>(a.order??99)-(b.order??99));
 const catName=id=>id==='_extra'?'Just this trip':(S.cats[id]?.name||'Other');
 const plural=(n,w)=>n+' '+w+(n===1?'':'s');
+const typeName=id=>S.types.find(t=>t.id===id)?.name||'Other';
+function libItem(i){return i.src&&S.cats[i.cat]?.items?.find(x=>x.id===i.src)}
+const typeOf=i=>libItem(i)?.type||i.type||DEF_TYPE[i.name.trim().toLowerCase()]||'other';
+function migrate(){let ch=false;for(const c of Object.values(S.cats))for(const it of c.items||[])if(!it.type){it.type=DEF_TYPE[it.name.trim().toLowerCase()]||'other';ch=true}return ch}
 function rule(it){
   if(it.perDay) return `${it.perDay} per day`+(it.spare?` + ${it.spare} spare`:'');
   if(it.manual) return 'You choose each trip';
@@ -141,7 +151,7 @@ function buildItems(catIds,nights,manual,existing=[]){
     for(const it of S.cats[cid]?.items||[]){
       const k=it.name.trim().toLowerCase(),q=qtyFor(it,days,manual);
       if(by[k]){if(!by[k].done&&!by[k].manual)by[k].q=Math.max(by[k].q,q);continue}
-      const t={id:uid(),src:it.id,cat:cid,name:it.name,q,tag:it.tag||'',perDay:it.perDay||0,spare:it.spare||0,manual:!!it.manual,done:false};
+      const t={id:uid(),src:it.id,cat:cid,type:it.type||'',name:it.name,q,tag:it.tag||'',perDay:it.perDay||0,spare:it.spare||0,manual:!!it.manual,done:false};
       by[k]=t;out.push(t);
     }
   }
@@ -151,7 +161,7 @@ function buildItems(catIds,nights,manual,existing=[]){
 /* ---- saving: everything lives on this phone ---- */
 const KEY='packing-data-v1',DEL={};
 let saveT=null;
-function persistNow(){clearTimeout(saveT);saveT=null;try{localStorage.setItem(KEY,JSON.stringify({categories:S.cats,trips:S.trips}))}catch{toast('Couldn’t save. Your phone may be low on space.')}}
+function persistNow(){clearTimeout(saveT);saveT=null;try{localStorage.setItem(KEY,JSON.stringify({categories:S.cats,trips:S.trips,types:S.types}))}catch{toast('Couldn’t save. Your phone may be low on space.')}}
 function write(){clearTimeout(saveT);saveT=setTimeout(persistNow,150)}
 addEventListener('pagehide',()=>saveT&&persistNow());
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&saveT)persistNow()});
@@ -223,12 +233,13 @@ function vTrip(){
   const fly=t.cats.includes('flying'),used=new Set();
   const take=f=>t.items.filter(i=>{if(used.has(i.id)||!f(i))return false;used.add(i.id);return true});
   const todo=take(i=>i.tag==='todo'),air=take(i=>fly&&i.tag==='airport'),wear=take(i=>i.tag==='wear');
+  const seg=`<div class="seg" role="group" aria-label="Group items"><button data-act="mode" data-m="cat" aria-pressed="${S.mode!=='type'}">By trip category</button><button data-act="mode" data-m="type" aria-pressed="${S.mode==='type'}">By type</button></div>`;
   const order=['essentials',...t.cats.filter(c=>c!=='essentials')];
   const all=t.items.length,done=t.items.filter(i=>i.done).length;
-  let h=`<div class="stick"><div class="sl"><strong>${done===all&&all?'All packed':`${done} of ${all} packed`}</strong><button class="link" data-act="hide">${S.hide?'Show packed':'Hide packed'}</button></div><div class="bar"><i style="width:${all?done/all*100:0}%"></i></div></div>`;
+  let h=`<div class="stick"><div class="sl"><strong>${done===all&&all?'All packed':`${done} of ${all} packed`}</strong><button class="link" data-act="hide">${S.hide?'Show packed':'Hide packed'}</button></div>${seg}<div class="bar"><i style="width:${all?done/all*100:0}%"></i></div></div>`;
   h+=section('Before you leave',todo,1);
-  for(const c of order)h+=section(catName(c),take(i=>i.cat===c));
-  h+=section('Just this trip',take(()=>true));
+  if(S.mode==='type'){for(const ty of S.types)h+=section(ty.name,take(i=>i.tag!=='wear'&&typeOf(i)===ty.id));h+=section('Other',take(i=>i.tag!=='wear'&&!S.types.some(x=>x.id===typeOf(i))))}
+  else{for(const c of order)h+=section(catName(c),take(i=>i.tag!=='wear'&&i.cat===c));h+=section('Just this trip',take(i=>i.tag!=='wear'))}
   h+=section('Buy at the airport',air,1);
   h+=section('Wear on travel day',wear,1);
   h+=`<form class="add" id="addForm"><input type="text" id="addName" placeholder="Add an item" autocomplete="off"><button class="btn" type="submit">Add</button></form>
@@ -240,7 +251,7 @@ function vLibrary(){
   if(!Object.keys(S.cats).length)return `<div class="empty"><p>Your library is empty.</p><div class="chips" style="justify-content:center"><button class="btn" data-act="restore">Restore from backup</button><button class="btn alt" data-act="newEss">Create Essentials</button></div></div>`;
   const allOpen=cats().every(c=>S.open.has(c.id));
   return `<div class="toggle" style="display:flex;justify-content:flex-end"><button class="link" data-act="libAll">${allOpen?'Collapse all':'Expand all'}</button></div>`+cats().map(c=>{const o=S.open.has(c.id);return `<section class="card lib${o?' open':''}"><header><button class="hd" data-act="lt" data-c="${esc(c.id)}" aria-expanded="${o}"><h3>${esc(c.name)}</h3><small>${(c.items||[]).length}</small></button>${o?`<button class="link" data-act="cm" data-c="${esc(c.id)}">Edit</button>`:''}</header>
-  ${o?`<ul>${(c.items||[]).map(it=>{const r=[rule(it),it.tag?TAGS[it.tag]:''].filter(Boolean).join(' · ');return `<li><button data-act="ie" data-c="${esc(c.id)}" data-id="${esc(it.id)}"><span>${esc(it.name)}</span>${r?`<span class="r">${esc(r)}</span>`:''}</button></li>`}).join('')}</ul>
+  ${o?`<ul>${(c.items||[]).map(it=>{const r=[typeName(it.type),rule(it),it.tag?TAGS[it.tag]:''].filter(Boolean).join(' · ');return `<li><button data-act="ie" data-c="${esc(c.id)}" data-id="${esc(it.id)}"><span>${esc(it.name)}</span>${r?`<span class="r">${esc(r)}</span>`:''}</button></li>`}).join('')}</ul>
   <button class="link" data-act="ie" data-c="${esc(c.id)}">+ Add item</button>`:''}</section>`}).join('')+
   `<form class="add" id="catForm"><input type="text" id="newCat" placeholder="New category, e.g. Skiing" autocomplete="off"><button class="btn" type="submit">Add</button></form>
   <div class="sec"><h2>Backup</h2></div><p class="note">Your lists are saved only on this phone. Save a backup now and then (a file, or pasted into a note) in case the app’s data is ever cleared.</p>
@@ -253,7 +264,7 @@ const GHK='packing-gh';
 let GH={};try{GH=JSON.parse(localStorage.getItem(GHK)||'{}')}catch{}
 const keepGH=()=>{try{localStorage.setItem(GHK,JSON.stringify(GH))}catch{}};
 const ghOn=()=>GH.owner&&GH.repo&&GH.token;
-const snapshotText=()=>JSON.stringify({categories:S.cats,trips:S.trips},null,1);
+const snapshotText=()=>JSON.stringify({categories:S.cats,trips:S.trips,types:S.types},null,1);
 function hash(s){let x=0;for(let i=0;i<s.length;i++)x=(x*31+s.charCodeAt(i))|0;return x}
 const b64=s=>btoa(unescape(encodeURIComponent(s))),unb64=s=>decodeURIComponent(escape(atob(s.replace(/\s/g,''))));
 async function gh(method,body){
@@ -307,7 +318,10 @@ function renderSheet(){
     <button class="btn" data-act="close">Done</button></div>`;
   }else if(s.type==='save'){
     const opts=['essentials',...t.cats.filter(c=>c!=='essentials')];
-    h=`<h2>Add “${esc(s.name)}”</h2><p class="note">Save it to your library so it’s on future trips too?</p>
+    h=`<h2>Add “${esc(s.name)}”</h2><label>What type is it?</label>
+    <div class="chips">${S.types.map(ty=>`<button class="chip" data-act="pickType" data-t="${esc(ty.id)}" aria-pressed="${s.ty===ty.id}">${esc(ty.name)}</button>`).join('')}<button class="chip" data-act="newTypeAsk">+ New type</button></div>
+    ${s.askNew?`<div class="add"><input type="text" id="nt-name" placeholder="New type name" autocomplete="off"><button class="btn" data-act="newTypeSave">Add</button></div>`:''}
+    <p class="note" style="margin-top:16px">Save it to your library so it’s on future trips too?</p>
     <div class="acts"><button class="btn alt" data-act="saveTo" data-c="_extra">Just this trip</button>
     ${opts.map(c=>`<button class="btn alt" data-act="saveTo" data-c="${esc(c)}">This trip + ${esc(catName(c))}</button>`).join('')}
     <button class="link" data-act="close">Cancel</button></div>`;
@@ -320,6 +334,7 @@ function renderSheet(){
     const it=s.it;
     h=`<h2>${s.isNew?'Add item':'Edit item'}</h2><p class="note">${esc(catName(s.c))}</p>
     <label for="ie-name">Name</label><input type="text" id="ie-name" value="${esc(it.name)}" autocomplete="off">
+    <label for="ie-type">Type</label><select id="ie-type">${S.types.map(ty=>`<option value="${esc(ty.id)}"${(it.type||'other')===ty.id?' selected':''}>${esc(ty.name)}</option>`).join('')}</select>
     <label for="ie-rule">Quantity</label><select id="ie-rule"><option value="fixed"${!it.perDay&&!it.manual?' selected':''}>Fixed amount</option><option value="per"${it.perDay?' selected':''}>Per day of the trip</option><option value="manual"${it.manual?' selected':''}>Ask me each trip</option></select>
     <div id="ie-per"${it.perDay?'':' hidden'}><label for="ie-pd">How many per day</label><input type="number" id="ie-pd" min="1" inputmode="numeric" value="${it.perDay||1}"><label for="ie-sp">Spare</label><input type="number" id="ie-sp" min="0" inputmode="numeric" value="${it.spare||0}"></div>
     <div id="ie-fix"${!it.perDay&&!it.manual?'':' hidden'}><label for="ie-q">How many</label><input type="number" id="ie-q" min="1" inputmode="numeric" value="${it.qty||1}"></div>
@@ -371,9 +386,13 @@ const A={
   iq:e=>{const t=S.trips[S.tripId],i=t.items.find(x=>x.id===S.sheet.id);i.q=Math.max(1,i.q+ +e.dataset.d);saveTrip(S.tripId);render()},
   rm:()=>{const t=S.trips[S.tripId];t.items=t.items.filter(x=>x.id!==S.sheet.id);saveTrip(S.tripId);close()},
   rmLib:()=>{const t=S.trips[S.tripId],i=t.items.find(x=>x.id===S.sheet.id),c=S.cats[i.cat];c.items=c.items.filter(x=>x.id!==i.src);saveCat(i.cat);t.items=t.items.filter(x=>x.id!==i.id);saveTrip(S.tripId);toast(`Removed from ${c.name} too`);close()},
-  saveTo:e=>{const t=S.trips[S.tripId],c=e.dataset.c,name=S.sheet.name,it={id:uid(),name};
+  pickType:e=>{S.sheet.ty=e.dataset.t;renderSheet()},
+  newTypeAsk:()=>{S.sheet.askNew=true;renderSheet();$('#nt-name')?.focus()},
+  newTypeSave:()=>{const n=$('#nt-name').value.trim();if(!n)return;const id='ty'+uid();S.types.push({id,name:n});persistNow();Object.assign(S.sheet,{ty:id,askNew:false});renderSheet()},
+  mode:e=>{S.mode=e.dataset.m;try{localStorage.setItem('pk-mode',S.mode)}catch{}render()},
+  saveTo:e=>{const t=S.trips[S.tripId],c=e.dataset.c,name=S.sheet.name,type=S.sheet.ty||'other',it={id:uid(),name,type};
     if(c!=='_extra'){S.cats[c].items.push(it);saveCat(c);toast(`Saved to ${S.cats[c].name}`)}
-    t.items.push({id:uid(),src:c==='_extra'?null:it.id,cat:c,name,q:1,tag:'',perDay:0,spare:0,manual:false,done:false});saveTrip(S.tripId);close()},
+    t.items.push({id:uid(),src:c==='_extra'?null:it.id,cat:c,type,name,q:1,tag:'',perDay:0,spare:0,manual:false,done:false});saveTrip(S.tripId);close()},
   tripCats:()=>openSheet({type:'tc',sel:[...S.trips[S.tripId].cats]}),
   tcT:e=>{const s=S.sheet,id=e.dataset.id;s.sel=s.sel.includes(id)?s.sel.filter(x=>x!==id):[...s.sel,id];renderSheet()},
   tcSave:()=>{const t=S.trips[S.tripId],sel=S.sheet.sel,removed=t.cats.filter(c=>!sel.includes(c)),added=sel.filter(c=>!t.cats.includes(c));
@@ -382,7 +401,7 @@ const A={
   delTripYes:()=>{const id=S.tripId;delete S.trips[id];write('trips/'+id,DEL);S.view='trips';close()},
   ie:e=>{const c=e.dataset.c,id=e.dataset.id,it=id?S.cats[c].items.find(x=>x.id===id):{name:''};openSheet({type:'ie',c,isNew:!id,it:copy(it)})},
   ieSave:()=>{const s=S.sheet,name=$('#ie-name').value.trim();if(!name){$('#ie-name').focus();return}
-    const r=$('#ie-rule').value,it={id:s.it.id||uid(),name};
+    const r=$('#ie-rule').value,it={id:s.it.id||uid(),name,type:$('#ie-type').value};
     if(r==='per'){it.perDay=Math.max(1,+$('#ie-pd').value||1);it.spare=Math.max(0,+$('#ie-sp').value||0)}
     else if(r==='manual')it.manual=true;else{const q=+$('#ie-q').value||1;if(q>1)it.qty=q}
     const tag=$('#ie-tag').value;if(tag)it.tag=tag;
@@ -395,7 +414,7 @@ const A={
   cmMove:e=>{const list=cats(),i=list.findIndex(c=>c.id===S.sheet.c),j=i+ +e.dataset.d;if(j<1||j>=list.length)return;
     [list[i],list[j]]=[list[j],list[i]];list.forEach((c,k)=>{if(S.cats[c.id].order!==k){S.cats[c.id].order=k;saveCat(c.id)}});close()},
   newEss:()=>{S.cats.essentials={name:'Essentials',order:0,items:[]};saveCat('essentials');render()},
-  backup:async()=>{try{await navigator.clipboard.writeText(JSON.stringify({categories:S.cats,trips:S.trips}));toast('Backup copied. Paste it into a note to keep it.')}catch{toast('Couldn’t copy. Try Download backup instead.')}},
+  backup:async()=>{try{await navigator.clipboard.writeText(JSON.stringify({categories:S.cats,trips:S.trips,types:S.types}));toast('Backup copied. Paste it into a note to keep it.')}catch{toast('Couldn’t copy. Try Download backup instead.')}},
   restore:()=>openSheet({type:'restore'}),
   ghSet:()=>openSheet({type:'ghSet'}),
   ghSave:()=>{const o=$('#gh-owner').value.trim(),r=$('#gh-repo').value.trim(),t=$('#gh-token').value.trim();
@@ -406,13 +425,14 @@ const A={
   ghPull:()=>openSheet({type:'ghPull'}),
   ghPullYes:async()=>{close();try{const f=await gh('GET');if(!f){toast('No backup found in that repo yet.');return}
     const d=JSON.parse(unb64(f.content));for(const[id,c]of Object.entries(d.categories||{}))S.cats[id]=c;for(const[id,t]of Object.entries(d.trips||{}))S.trips[id]=t;
-    persistNow();render();toast('Restored from GitHub')}catch(e){toast('Couldn’t restore ('+e.message+').')}},
-  download:()=>{const b=new Blob([JSON.stringify({categories:S.cats,trips:S.trips},null,1)],{type:'application/json'}),a=document.createElement('a');
+    if(d.types?.length)S.types=d.types;migrate();persistNow();render();toast('Restored from GitHub')}catch(e){toast('Couldn’t restore ('+e.message+').')}},
+  download:()=>{const b=new Blob([JSON.stringify({categories:S.cats,trips:S.trips,types:S.types},null,1)],{type:'application/json'}),a=document.createElement('a');
     a.href=URL.createObjectURL(b);a.download='packing-backup-'+new Date().toLocaleDateString('en-CA')+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)},
   rsGo:()=>{let d;try{d=JSON.parse($('#rs-text').value)}catch{toast('That doesn’t look like a backup.');return}
     if(!d||typeof d!=='object'||!d.categories){toast('That doesn’t look like a backup.');return}
     for(const[id,c]of Object.entries(d.categories||{})){S.cats[id]=c;saveCat(id)}
     for(const[id,t]of Object.entries(d.trips||{})){S.trips[id]=t;saveTrip(id)}
+    if(d.types?.length)S.types=d.types;migrate();persistNow();
     toast('Backup restored');close()},
   close,
   scrim:(e,ev)=>{if(ev.target===e)close()},
@@ -426,7 +446,7 @@ document.addEventListener('submit',ev=>{ev.preventDefault();const f=ev.target;
     const id='t'+Date.now().toString(36);
     S.trips[id]={name,nights:d.nights,cats:d.cats,created:Date.now(),items:buildItems(['essentials',...d.cats],d.nights,d.manual)};
     saveTrip(id);S.draft=null;S.tripId=id;S.view='trip';render();scrollTo(0,0)}
-  else if(f.id==='addForm'){const n=$('#addName').value.trim();if(n)openSheet({type:'save',name:n})}
+  else if(f.id==='addForm'){const n=$('#addName').value.trim();if(n)openSheet({type:'save',name:n,ty:DEF_TYPE[n.toLowerCase()]||''})}
   else if(f.id==='catForm'){const n=$('#newCat').value.trim();if(!n)return;const id='c'+uid();S.cats[id]={name:n,order:cats().length,items:[]};S.open.add(id);keepOpen();saveCat(id);render()}
 });
 document.addEventListener('focusout',()=>setTimeout(()=>{if(pendingRender&&!busyField()){pendingRender=false;render()}},50));
@@ -435,7 +455,8 @@ function refresh(){if(busyField())pendingRender=true;else render()}
 
 /* ---- data ---- */
 function start(){
-  try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d){S.cats=d.categories||{};S.trips=d.trips||{}}}catch{}
+  try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d){S.cats=d.categories||{};S.trips=d.trips||{};if(d.types?.length)S.types=d.types}}catch{}
+  if(migrate())persistNow();
   S.status='ready';render();
   try{navigator.storage?.persist?.()}catch{}
   const daily=()=>{if(ghOn()&&(!GH.last||Date.now()-GH.last>864e5))ghBackup(false)};
